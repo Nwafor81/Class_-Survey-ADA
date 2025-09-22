@@ -1,0 +1,142 @@
+---
+title: "Aaron"
+output:
+  pdf_document: default
+  html_document: default
+date: "2025-09-03"
+---
+
+```{r setup, include=FALSE}
+install.packages("haven") 
+ install.packages("readr") 
+ install.packages("dplyr")
+ install.packages("openxlsx")
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+## Opening Packages
+
+```{r}
+library(haven) 
+library(readr)
+library(dplyr) 
+```
+
+## Importing data
+
+```{r IMporting Survey_1}
+Survey_1 <- read.csv("https://raw.githubusercontent.com/kijohnson/Advanced-Data-Analysis/refs/heads/main/Class%201%20Survey%20Fall%202025%202.csv")
+
+```
+
+## 2. Determine: a. the number of observations (i.e. the number of people who filled out the survey) and b. the number of variables in the dataframe.
+
+```{r}
+dim(Survey_1)
+```
+
+```{r}
+sapply(Survey_1,typeof)
+```
+
+```{r}
+colnames(Survey_1)
+```
+
+## Renaming specific variables
+
+```{r}
+names(Survey_1)<-c("id","like_cats","like_dogs", "have_desert","slogan","fav_day","larkORowl","fav_food", "fav_drink","fav_season","fav_month","hobby","program", "specialization","stat_software","R_exp","coding_comfort", "coding_length","top_three","public_health_interest", "fav_num", "bday", "bmonth", "country", "state", "city",  "highest_educ_level")
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+
+```{r}
+colnames(Survey_1)
+```
+
+## Write code to determine and display the number of factor, integer, numerical, and character variables there are in the C1survey dataset
+
+```{r}
+sapply(Survey_1, class) |> table()
+```
+
+## a. Using code, check the bday and bmonth variables for any unusual or missing values (hint: use table function). If you find any, b. describe what you will do with the unusual values in a comment before or immediately following the code that does it, and c. after you have cleaned up any unusual values, find the median bday and month. \*Note: please make sure that your bday and month variables are numeric before doing statistics
+
+```{r}
+table(Survey_1$bday, useNA = "ifany")
+table(Survey_1$bmonth, useNA = "ifany")
+
+Survey_1$bday <- as.numeric(Survey_1$bday)
+Survey_1$bmonth <- as.numeric(Survey_1$bmonth)
+
+Survey_1$bday[ Survey_1$bday < 1 | Survey_1$bday > 31 ] <- NA
+Survey_1$bmonth[ Survey_1$bmonth < 1 | Survey_1$bmonth > 12 ] <- NA
+```
+
+7.## 7. Pick your favorite variable or variables to analyze, come up with a question you want to answer with that variable or variables, generate the code, and provide an answer to your question. Describe what you did using comments (i.e. #’s).
+
+```{r}
+median_bday <-
+```
+
+## . a. Create a new variable called bseason that gives the season according to Northern Meteorological season in which respondents were born (winter = 12/1 to 2/29, spring = 3/1 to 5/31, summer = 6/1 to 8/31, fall = 9/1 to 11/30). b. Using the table function, print a table of Seasons in the columns and bmonths in the rows that allows you to check that the coding is correct c. Sum the columns using the addmargins function to answer the question of how many classmates were born in each season? Include your answer in the code.
+
+```{r}
+# Step a: Create bseason variable based on bmonth
+Survey_1$bseason <- NA  # Initialize the column
+
+# Assign seasons according to Northern Meteorological convention
+
+Survey_1$bseason[Survey_1$bmonth %in% c(12,1,2)] <- "Winter"
+Survey_1$bseason[Survey_1$bmonth %in% c(3,4,5)] <- "Spring"
+Survey_1$bseason[Survey_1$bmonth %in% c(6,7,8)] <- "Summer"
+Survey_1$bseason[Survey_1$bmonth %in% c(9,10,11)] <- "Fall"
+
+# Step b: Create table to check coding
+season_table <- table(BMonth = Survey_1$bmonth, Season = Survey_1$bseason)
+season_table
+```
+
+## Step c: Sum the columns to find number of classmates in each season
+
+```{r}
+addmargins(season_table)
+season_totals <- addmargins(season_table, margin = 2)
+```
+
+```{r}
+season_totals <- colSums(season_table)
+season_totals
+```
+
+## 7. Pick your favorite variable or variables to analyze, come up with a question you want to answer with that variable or variables, generate the code, and provide an answer to your question. Describe what you did using comments (i.e. #’s).
+
+```{r}
+# Step 1: Question: Do classmates who like cats also tend to like dogs?
+
+# Step 2: Check the variables
+table(Survey_1$like_cats, useNA = "ifany")  # Frequencies of like_cats
+table(Survey_1$like_dogs, useNA = "ifany")  # Frequencies of like_dogs
+
+# Step 3: Create a cross-tabulation to see the relationship
+
+cat_dog_table <- table(Survey_1$like_cats, Survey_1$like_dogs, useNA = "ifany")
+cat_dog_table
+
+# Step 5: Interpret results
+# For example, if the table shows that most classmates who like cats also like dogs,
+
+# Step 4: Optionally calculate proportions to see patterns more clearly
+prop_table <- prop.table(cat_dog_table)
+prop_table
+```
+
+### Step 5: Interpret results
+
+\###"The results indicate a clear relationship between classmates’ preferences for cats and dogs. The largest proportion, approximately 40%, consists of individuals who like both cats and dogs. Smaller proportions show that some classmates have mixed preferences or are ambivalent—for example, around 17% are ambivalent about cats but like dogs. Overall, the pattern suggests that liking one type of pet is often associated with liking the other, reflecting a positive association between these preferences."
